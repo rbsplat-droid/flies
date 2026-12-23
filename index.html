@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Fly tying bench</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#5e0f2c">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b0a11);--ink:light-dark(#2a0c17,#f7e9ee);--mut:light-dark(#735561,#c3a2ae);--soft:light-dark(#f8eff2,#2b131d);--line:light-dark(#e3cfd6,#4b2835);--claret:#5e0f2c;--btn:light-dark(#5e0f2c,#d9f23c);--btnink:light-dark(#fff,#2a0c17);--lime:#d9f23c;--ok:light-dark(#0b6455,#6fdcc6);--low:light-dark(#8a5000,#ffc46b);--bad:light-dark(#b92a12,#ff9a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line-height:1.1;margin:0}
+h2{font-size:32px}h3{font-size:20px}p{margin:0}a{color:inherit}
+.w{max-width:1040px;margin:auto;padding-inline:max(16px,4vw)}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+label{display:block;font-size:14px;color:var(--mut)}label>input,label>select,label>textarea{color:var(--ink);font-size:16px;margin-top:3px}
+button{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer;font-weight:500}
+button.p{background:var(--btn);color:var(--btnink);border-color:var(--btn);font-weight:600}
+button.t{border-color:transparent;background:none;text-decoration:underline;text-underline-offset:3px;padding-inline:8px}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid light-dark(#b0205a,#d9f23c);outline-offset:2px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.g{flex:1}
+.mut{color:var(--mut)}.sm{font-size:14px}.ok{color:var(--ok)}.low{color:var(--low)}.bad{color:var(--bad)}
+ul{list-style:none;margin:0;padding:0}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--claret);color:#fff;overflow:hidden}
+header .w{display:grid;grid-template-columns:1fr auto;align-items:end}
+header h1{font-size:clamp(30px,6vw,44px);padding-top:22px}
+header svg{width:clamp(120px,27vw,250px);display:block;margin:10px 0 -4px;grid-row:span 2}
+nav{background:var(--claret);position:sticky;top:0;z-index:5}
+nav .w{display:flex;gap:4px}
+nav a{color:#fff;text-decoration:none;font-weight:600;padding:11px 13px;min-height:46px;border-radius:6px 6px 0 0}
+nav a[aria-current=page]{background:var(--lime);color:#2a0c17}nav b{font-weight:600;opacity:.8}
+header :focus-visible,nav :focus-visible{outline-color:var(--lime);outline-offset:-3px}
+@media(max-width:420px){nav a{padding-inline:9px;font-size:15px}}
+#msg{background:var(--soft);padding-block:12px}
+main{padding-block:26px 110px}
+</style>
+<header><div class="w"><h1>Fly tying bench</h1>
+<svg viewBox="0 0 250 104" role="img" aria-label="An olive woolly bugger with a gold bead">
+<path d="M58 45C38 28 16 30 2 18c5 14 9 17 16 22C10 42 5 48 0 56c14-5 22 0 31-2-7 6-9 12-10 20 13-13 25-15 38-21z" fill="#7f8a2b"/><path d="M58 47C40 40 20 41 8 34m50 15C40 50 28 56 18 64" stroke="#b9c24d" fill="none" stroke-width="1.6"/><path d="M52 44 6 27M53 50 10 50" stroke="#f3cf57" stroke-width="1.3"/>
+<path d="M222 40h12a7 7 0 1 0-7-7M205 42H72C40 44 34 96 70 97c22 0 27-15 21-27l-10 9" fill="none" stroke="#e9d3da" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="56" y="33" width="146" height="20" rx="10" fill="#4f5a17"/><path d="M62 36h134" stroke="#8d9a37" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 6"/>
+<g id="hk" stroke="#c6cf63" stroke-width="1.5" fill="none"></g>
+<circle cx="208" cy="42" r="15" fill="#c98f17"/><path d="M196 36a15 15 0 0 1 22-5c-7-1-15 1-22 5z" fill="#ffe9a0"/><path d="M198 53a15 15 0 0 0 24-6c-7 6-15 8-24 6z" fill="#8f5f08"/></svg>
+</div></header>
+<nav aria-label="Sections"><div class="w"><a href="#patterns">Patterns</a><a href="#inventory">Inventory</a><a href="#shopping">Shopping <b id="nshop"></b></a></div></nav>
+<button id="sy" data-a="sync" style="width:100%;padding-inline:0;border:0;border-radius:0;border-bottom:1px solid var(--line);font-size:14px;min-height:44px;text-align:left"><span class="w" id="syt" style="display:block"></span></button>
+<div id="msg" role="status"><div class="w">Loading your materials…</div></div>
+<main class="w">
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px;margin-top:18px}
+.card{display:block;width:100%;height:100%;text-align:left;background:var(--soft);border-color:var(--soft);padding:16px;font-weight:400}
+.card:hover{border-color:var(--btn)}
+.bar{display:block;height:7px;border-radius:4px;background:var(--line);margin:12px 0 8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.ln{display:grid;grid-template-columns:110px 1fr auto;gap:4px 14px;padding:11px 0;border-top:1px solid var(--line);align-items:baseline}
+.ln>:last-child{font-weight:600;text-align:right}
+@media(max-width:480px){.ln{grid-template-columns:78px 1fr auto;gap:4px 10px}}
+.act{background:var(--soft);padding:16px;border-radius:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;margin:20px 0}
+.n{width:74px;text-align:center;padding-inline:4px}
+.el{background:var(--soft);border-radius:8px;padding:12px;margin-top:10px;display:grid;grid-template-columns:150px 1fr;gap:10px}
+@media(max-width:480px){.el{grid-template-columns:1fr}}
+.el .row{grid-column:1/-1}
+.cb{position:relative}.pop{position:absolute;z-index:9;left:0;right:0;top:100%;max-height:300px;overflow:auto;background:var(--bg);border:1px solid var(--btn);border-radius:6px;box-shadow:0 8px 24px #0004}
+.pop li{padding:10px 12px;display:flex;justify-content:space-between;gap:10px;cursor:pointer;min-height:44px}.pop li[aria-selected=true],.pop li:hover{background:var(--soft)}.pop li span:last-child{flex:none;font-size:14px}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding-left:10px;display:inline-flex;align-items:center;font-size:15px}.chip button{border:0;background:none;padding:0 12px}
+.notes{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px;max-width:70ch}
+</style>
+<section id="v-patterns">
+ <div id="plist"><div class="row"><h2 class="g">Patterns</h2><button class="p" data-a="newp">New pattern</button></div>
+  <div class="row" style="margin-top:14px"><input id="pq" type="search" class="g" placeholder="Search flies or materials" aria-label="Search patterns"><select id="pf" style="width:auto" aria-label="Filter patterns"><option value="">All flies</option><option value="ready">Ready to tie</option><option value="plan">Planned</option></select></div>
+  <div class="cards" id="pcards"></div></div>
+ <div id="pone"></div><form id="ped" hidden autocomplete="off"></form>
+</section>
+<style>
+#qa{display:grid;grid-template-columns:1fr 170px 84px auto;gap:10px;align-items:end;background:var(--soft);padding:14px;border-radius:8px;margin:14px 0}
+@media(max-width:640px){#qa{grid-template-columns:1fr 90px}#qa label:first-child{grid-column:1/-1}#qa button{grid-column:1/-1}}
+.cat{margin-top:26px;padding-bottom:6px}
+.it{display:flex;gap:8px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.it .nm{flex:1 1 210px;text-align:left;border:0;background:none;padding:6px 0;font-weight:500;overflow-wrap:anywhere}.it .nm:hover{text-decoration:underline}
+.seg{display:flex}.seg button{border-radius:0;margin-left:-1px;font-size:15px;padding-inline:12px}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}
+.seg [aria-pressed=true]{background:var(--c);color:var(--bg);border-color:var(--c);font-weight:600}
+.st{display:flex;gap:4px;align-items:center}.st button{width:44px;padding:0;font-size:20px}
+</style>
+<section id="v-inventory" hidden>
+ <div class="row"><h2 class="g">Inventory</h2><button data-a="copyinv">Copy for a spreadsheet</button></div>
+ <form id="qa" autocomplete="off"><label>Add a material<input id="qn" placeholder="UNI-Thread 6/0 Black" required></label><label>Category<select id="qc"></select></label><label>Count<input id="qq" type="number" min="0" inputmode="numeric"></label><button class="p">Add</button></form>
+ <p id="qd" class="sm low" role="status"></p>
+ <div class="row"><input id="iq" type="search" class="g" placeholder="Search materials" aria-label="Search materials"><select id="if" style="width:auto" aria-label="Filter materials"><option value="own">What I have</option><option value="low">Low or out</option><option value="never">Never owned</option><option value="all">Everything</option></select></div>
+ <div id="ilist"></div>
+</section>
+<section id="v-shopping" hidden>
+ <div class="row"><h2 class="g">Shopping list</h2><button data-a="copyshop">Copy list</button></div>
+ <form id="sa" autocomplete="off" class="row" style="margin-top:14px"><div class="cb g"><input id="sq" data-cb="shop" placeholder="Add anything to the list" aria-label="Add to shopping list" role="combobox" aria-expanded="false"></div></form>
+ <div id="slist"></div>
+</section>
+<footer id="bk" hidden style="margin-top:44px;padding-top:18px;border-top:1px solid var(--line)"><h3>Backup</h3><p class="sm mut" id="bkt" style="margin:4px 0 10px">Saves your inventory and patterns to one file you can restore from later.</p>
+<div class="row"><button id="bkd" data-a="backup" hidden>Download backup</button><button data-a="pickfile">Restore from backup</button><input id="bkf" type="file" accept=".json,application/json" hidden aria-label="Backup file"></div></footer>
+</main>
+<style>
+dialog{border:0;border-radius:10px;background:var(--bg);color:var(--ink);padding:20px;width:min(480px,calc(100vw - 24px));max-height:92vh;overflow:auto}dialog::backdrop{background:#1b0a11b0}
+dialog form{display:grid;gap:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#2a0c17;color:#fff;border:1px solid #7d3a52;border-radius:8px;padding:6px 8px 6px 16px;display:flex;gap:10px;align-items:center;width:max-content;max-width:calc(100vw - 24px);z-index:20;min-height:48px}
+#toast button{background:none;border:0;color:var(--lime);font-weight:600}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><form id="df" autocomplete="off"><h3 id="dt">Edit material</h3>
+<label>Name<input id="dn" required></label>
+<div class="two"><label>Category<select id="dc"></select></label><label>Track by<select id="dk"><option value="count">Count</option><option value="status">In stock / Low / Out</option></select></label></div>
+<div class="two" id="dcount"><label>How many I have<input id="dq" type="number" min="0" inputmode="numeric" placeholder="Not counted"></label><label>Low at or below<input id="dl" type="number" min="0" inputmode="numeric"></label></div>
+<label>Store link<input id="du" type="url" placeholder="https://"></label><label>Notes<textarea id="do" rows="2"></textarea></label>
+<p id="dused" class="sm mut"></p>
+<div class="row"><button class="p">Save</button><button type="button" data-a="dclose">Cancel</button><button type="button" class="t bad" data-a="ddel">Delete</button></div></form></dialog>
+<dialog id="rdlg" aria-labelledby="rt"><h3 id="rt">Restore this backup?</h3><p id="rtx" style="margin:10px 0 16px"></p><div class="row"><button class="p" id="rgo" data-a="restore">Restore</button><button id="rno" data-a="rclose">Cancel</button></div></dialog>
+<dialog id="sdlg" aria-labelledby="st1" style="width:min(620px,calc(100vw - 24px))"><h3 id="st1">Google Drive sync</h3>
+<div id="son"><p id="sinfo" style="margin:10px 0"></p><div class="row"><button class="p" data-a="syncnow">Sync now</button><button data-a="synclink">Copy link for another device</button><button class="t bad" data-a="syncoff">Disconnect</button><button data-a="sclose">Close</button></div><p class="sm mut" style="margin-top:12px">Open that link on your phone or another computer to connect it. Anyone with the link can read and change your fly tying data, so send it only to yourself.</p></div>
+<form id="sf" autocomplete="off" style="margin-top:10px"><p>Do this once, on a computer. Your data is then kept in a file in your own Google Drive.</p>
+<ol style="margin:0;padding-left:22px;display:grid;gap:8px"><li>Sign in to the Google account you want to use and open <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">a new Apps Script project</a>.</li><li>Delete what is there, then paste this in and save. <button type="button" data-a="gs">Copy script</button></li><li>Choose <b>setup</b> in the toolbar, then Run. Approve access when asked, and copy the key shown in the log.</li><li>Choose Deploy, New deployment, type Web app. Set "Execute as" to Me and "Who has access" to Anyone. Copy the web app URL, which ends in /exec.</li></ol>
+<label>Web app URL<input id="su" type="url" required placeholder="https://script.google.com/macros/s/…/exec"></label><label>Sync key<input id="sk" required></label><p id="serr" class="bad" role="alert"></p>
+<div class="row"><button class="p">Connect</button><button type="button" data-a="sclose">Not now</button></div></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="store.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+$('hk').innerHTML=Array.from({length:19},(_,i)=>{const x=66+i*7;return `<path d="M${x} 36q-5-13-13-${17+i%3*3}M${x} 51q-4 11-12 ${15+i%4*2}"/>`}).join('');
+const CATS=['Hooks','Beads','Eyes','Weight','Thread','Wire & tinsel','Flash','Dubbing','Chenille & yarn','Feathers','Hair & fur','Resin & glue','Other'];
+const COUNTED=['Hooks','Beads','Eyes'];
+const PARTS={Hook:'Hooks',Bead:'Beads',Eyes:'Eyes',Weight:'Weight',Thread:'Thread',Tail:'Feathers',Rib:'Wire & tinsel',Body:'Chenille & yarn',Dubbing:'Dubbing',Thorax:'Dubbing',Wing:'Hair & fur',Hackle:'Feathers',Legs:'Other',Flash:'Flash','Hot spot':'Thread',Coating:'Resin & glue',Other:'Other'};
+const GUESS=[['Beads',/bead|cyclops/i],['Eyes',/\beyes?\b|i-balz/i],['Weight',/lead|weight/i],['Resin & glue',/resin|glue|cement|\buv (thick|thin)|solarez|varnish/i],['Dubbing',/dub/i],['Flash',/flash/i],['Wire & tinsel',/wire|tinsel|\brib\b/i],['Thread',/thread|floss|monocord|denier|silk|\b\d+\/0\b/i],['Chenille & yarn',/chenille|yarn|antron/i],['Hooks',/hook|streamer|nymph|jig|\bscud\b|#\s?\d+/i],['Feathers',/marabou|hackle|feather|pheasant|partridge|cdc|herl|coq|quill/i],['Hair & fur',/hair|fur|tail|zonker|rabbit|mask|elk|deer/i]];
+const guess=n=>(GUESS.find(g=>g[1].test(n))||['Other'])[0];
+let items=new Map,pats=new Map,db=null,ready=0,view='patterns',sel=null,draft=null,dirtyRender=false,did=null,undo=null,tt,qcTouched=false;
+const ID=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+// ---- stock rules
+const own=i=>i.own!==false,trk=i=>i.track||(COUNTED.includes(i.cat)?'count':'status');
+const av=i=>!i||!own(i)?0:trk(i)=='count'?(i.qty==null?Infinity:i.qty):(i.st=='out'?0:Infinity);
+const lowAt=i=>i.low??5,isLow=i=>own(i)&&av(i)>0&&(trk(i)=='count'?i.qty!=null&&i.qty<=lowAt(i):i.st=='low');
+const stat=i=>!own(i)?['bad','Need to buy']:!av(i)?['bad','Out']:isLow(i)?['low',trk(i)=='count'?i.qty+' left':'Low']:['ok',trk(i)=='count'&&i.qty!=null?i.qty+' in stock':'In stock'];
+const per=(l,i)=>trk(i)=='count'?(l.qty||1):1;
+const line=l=>{const m=items.get(l.item);if(!m)return{s:'missing',name:l.name||'Deleted material'};if(av(m)>=per(l,m))return{s:'have',i:m,name:m.name};
+ const a=(l.alts||[]).map(x=>items.get(x)).find(x=>x&&av(x)>=per(l,x));return a?{s:'sub',i:a,name:m.name}:{s:'missing',name:m.name}};
+function use(p,n,rem){ // hands out stock for n flies; returns what is used and what is short
+ const used=new Map,short=[];
+ for(const l of p.lines||[]){const m=items.get(l.item);if(!m)continue;let flies=n;
+  for(const id of [l.item,...l.alts||[]]){const i=items.get(id);if(!i||flies<=0)continue;const q=per(l,i),r=rem.has(id)?rem.get(id):av(i);if(!r)continue;
+   if(r===Infinity){flies=0;break}
+   const f=Math.min(flies,Math.floor(r/q));if(f){rem.set(id,r-f*q);used.set(id,(used.get(id)||0)+f*q);flies-=f}}
+  if(flies>0)short.push([l.item,flies*per(l,m)])}
+ return{used,short}}
+function maxFlies(p){if(!(p.lines||[]).length||p.lines.some(l=>line(l).s=='missing'))return 0;let lo=0;for(let n=1;n<=500;n++){if(use(p,n,new Map).short.length)return lo;lo=n}return Infinity}
+function shop(){const need=new Map,rem=new Map,out=[],skip=[];
+ for(const p of sorted(pats)){if(!(p.plan>0))continue;for(const[id,q]of use(p,p.plan,rem).short){const e=need.get(id)||{q:0,f:new Set};e.q+=q;e.f.add(p.name);need.set(id,e)}}
+ for(const i of sorted(items)){const e=need.get(i.id),re=own(i)&&(!av(i)||isLow(i));if(!e&&!re&&!i.buy)continue;
+  const why=[];if(e)why.push((trk(i)=='count'?e.q+' more for ':'For ')+[...e.f].join(', '));if(re)why.push(av(i)?'Running low'+(trk(i)=='count'?', '+i.qty+' left':''):'Out of stock');if(!e&&!re)why.push('Added by you');
+  (i.skip&&!i.buy?skip:out).push({i,q:e?e.q:0,why:why.join('. ')})}
+ return{out,skip}}
+const sorted=m=>[...m.values()].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+// ---- saving: one write at a time per document
+const pend=new Map;
+function put(col,id,data){const m=col=='items'?items:pats,k=col+'/'+id;if(!db){say('Not connected, so nothing was saved.');return false}
+ if(data)m.set(id,{...data,id});else m.delete(id);
+ const body=data&&JSON.parse(JSON.stringify({...data,id:undefined}));
+ const e=pend.get(k)||{n:0,c:Promise.resolve()};e.n++;pend.set(k,e);
+ const go=()=>body?db.doc(k).set(body):db.doc(k).delete();
+ e.c=e.c.then(()=>go().catch(x=>x?.code=='unavailable'?new Promise(r=>setTimeout(r,900)).then(go):Promise.reject(x))).catch(x=>{note(x?.code=='quota_exceeded'?'Storage is full, so that change was not saved.':'That last change could not be saved. Check your connection, then reload to see what is stored.')}).finally(()=>{if(!--e.n){pend.delete(k);clearTimeout(rt[col]);rt[col]=setTimeout(()=>late[col]&&take(col,late[col]),1500)}});
+ return true}
+const pi=(i,ch)=>put('items',i.id,{...items.get(i.id),...ch});
+const late={},rt={};
+function take(col,docs){const m=col=='items'?items:pats;late[col]=docs;const next=new Map;for(const d of docs)next.set(d.id,{...d.data(),id:d.id,name:String(d.data().name||'Unnamed')});
+ for(const k of pend.keys()){const[c,id]=k.split('/');if(c==col){if(m.has(id))next.set(id,m.get(id));else next.delete(id)}}
+ if(col=='items')items=next;else pats=next;render()}
+function note(t){$('msg').hidden=!t;$('msg').firstElementChild.textContent=t||''}
+function say(t,u){undo=u||null;$('toast').innerHTML=`<span>${esc(t)}</span>${u?'<button data-a="undo">Undo</button>':'<button data-a="tclose" aria-label="Dismiss">OK</button>'}`;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,8000)}
+const restore=(col,olds)=>()=>olds.forEach(o=>put(col,o.id,o));
+// ---- drawing
+const link=u=>/^https:\/\//.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener">`:'';
+const rich=s=>esc(s).replace(/https:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+const optsOf=(a,v)=>a.map(x=>`<option${x==v?' selected':''}>${esc(x)}</option>`).join('');
+function swap(el,html){if(el.innerHTML_==html)return;const f=document.activeElement,k=el.contains(f)&&f.dataset.k;el.innerHTML=el.innerHTML_=html;if(k)el.querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus()}
+function render(){
+ const a=document.activeElement;if(a&&a.matches('#ilist input,#slist input,#pone input')){dirtyRender=true;badge();return}
+ dirtyRender=false;badge();
+ for(const v of['patterns','inventory','shopping'])$('v-'+v).hidden=v!=view;
+ document.querySelectorAll('nav a').forEach(x=>x.hash=='#'+view?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
+ if(view=='patterns')drawP();if(view=='inventory')drawI();if(view=='shopping')drawS()}
+const badge=()=>$('nshop').textContent=ready?shop().out.length||'':'';
+function drawP(){
+ $('plist').hidden=!!(sel||draft);$('pone').hidden=!sel||!!draft;$('ped').hidden=!draft;if(draft)return;
+ if(sel&&!pats.has(sel)){sel=null;return drawP()}
+ if(sel)return drawOne(pats.get(sel));
+ const q=$('pq').value.toLowerCase().split(/\s+/),f=$('pf').value;
+ const l=sorted(pats).filter(p=>{const t=(p.name+' '+(p.lines||[]).map(x=>items.get(x.item)?.name).join(' ')).toLowerCase();return q.every(w=>t.includes(w))&&(f!='ready'||maxFlies(p)>0)&&(f!='plan'||p.plan>0)});
+ swap($('pcards'),l.map(p=>{const L=p.lines||[],h=L.filter(x=>line(x).s!='missing').length,mx=maxFlies(p);
+  return `<button class="card" data-a="open" data-id="${esc(p.id)}" data-k="p${esc(p.id)}"><h3>${esc(p.name)}</h3><span class="bar"><i style="width:${L.length?h/L.length*100:0}%"></i></span><b class="${mx?'ok':'bad'}">${!L.length?'No materials yet':mx?'Ready to tie'+(mx<500?', up to '+mx:''):'Missing '+(L.length-h)+' of '+L.length}</b>${p.plan>0?`<br><span class="mut sm">Planning ${esc(p.plan)}</span>`:''}</button>`}).join('')||`<p class="mut">${!ready?'':pats.size?'No flies match.':'No patterns yet. Choose New pattern to enter your first recipe.'}</p>`)}
+function drawOne(p){const mx=maxFlies(p),L=p.lines||[],miss=L.filter(l=>line(l).s=='missing').length;
+ swap($('pone'),`<button class="t" data-a="back" style="margin-left:-8px">All patterns</button>
+ <div class="row"><h2 style="flex:1 1 260px">${esc(p.name)}</h2><button data-a="editp">Edit</button><button data-a="dupp">Duplicate</button><button class="t bad" data-a="delp">Delete</button></div>
+ <p style="margin-top:8px"><b class="${mx?'ok':'bad'}">${mx?'You can tie '+(mx<500?'up to '+mx:'this')+' now':L.length?miss+(miss==1?' material':' materials')+' missing':'No materials yet'}</b>${p.tied?` <span class="mut">Tied ${esc(p.tied)} so far${p.last?', last on '+esc(p.last):''}</span>`:''}${link(p.link)?`<br>${link(p.link)}Watch or read the instructions</a>`:''}</p>
+ <div class="act"><div><h3>Plan to tie</h3><p class="sm mut" style="margin:4px 0 8px">Anything missing goes on the shopping list.</p><div class="st"><button data-a="plan" data-d="-1" data-k="pl-" aria-label="Fewer">−</button><input class="n" type="number" min="0" id="pplan" value="${esc(p.plan||0)}" aria-label="Flies planned"><button data-a="plan" data-d="1" data-k="pl+" aria-label="More">+</button><button data-a="plan" data-d="6" data-k="pl6" style="width:auto;font-size:16px;padding:0 12px">+6</button></div></div>
+ <div><h3>Log flies tied</h3><p class="sm mut" style="margin:4px 0 8px">Takes counted hooks, beads and eyes out of stock.</p><div class="row"><input class="n" type="number" min="1" id="ptied" value="${esc(p.plan||1)}" aria-label="Flies tied"><button class="p" data-a="tie">Log tied</button></div></div></div>
+ <ul>${L.map(l=>{const r=line(l),m=items.get(l.item),s=r.s=='have'?stat(m):r.s=='sub'?['ok','Substitute']:['bad','Missing'];
+  return `<li class="ln"><span class="mut">${esc(l.part)}</span><span>${m&&link(m.link)?link(m.link)+esc(r.name)+'</a>':esc(r.name)}${m&&trk(m)=='count'&&l.qty>1?' × '+esc(l.qty):''}${r.s=='sub'?`<br><span class="sm ok">Use ${esc(r.i.name)}</span>`:(l.alts||[]).length?`<br><span class="sm mut">Or ${esc(l.alts.map(a=>items.get(a)?.name).filter(Boolean).join(', '))}</span>`:''}${l.note?`<br><span class="sm mut">${esc(l.note)}</span>`:''}</span><span class="${s[0]}">${esc(s[1])}</span></li>`}).join('')}</ul>
+ ${p.notes?`<h3 style="margin-top:22px">Notes</h3><div class="notes">${rich(p.notes)}</div>`:''}`)}
+function drawI(){const q=$('iq').value.toLowerCase().split(/\s+/),f=$('if').value;
+ const l=sorted(items).filter(i=>{const t=(i.name+' '+i.cat+' '+(i.note||'')).toLowerCase();return q.every(w=>t.includes(w))&&(f=='all'||(f=='never'?!own(i):own(i)&&(f=='own'||!av(i)||isLow(i))))});
+ swap($('ilist'),[...CATS,null].map(c=>{const g=l.filter(i=>c?i.cat==c:!CATS.includes(i.cat));return g.length?`<h3 class="cat">${c||'Uncategorized'} <span class="mut sm">${g.length}</span></h3><ul>${g.map(i=>{const e=esc(i.id),s=own(i)?i.st||'in':'';
+  return `<li class="it"><button class="nm" data-a="edit" data-id="${e}" data-k="e${e}">${esc(i.name)}${trk(i)=='count'&&own(i)&&(!av(i)||isLow(i))?` <span class="sm ${stat(i)[0]}">${av(i)?'Low':'Out'}</span>`:''}</button>${trk(i)=='count'?`<div class="st"><button data-a="step" data-d="-1" data-id="${e}" data-k="m${e}" aria-label="One fewer ${esc(i.name)}">−</button><input class="n" type="number" min="0" inputmode="numeric" data-q="${e}" value="${own(i)?i.qty??'':0}" placeholder="Count?" aria-label="Count of ${esc(i.name)}"><button data-a="step" data-d="1" data-id="${e}" data-k="a${e}" aria-label="One more ${esc(i.name)}">+</button></div>`:`<div class="seg" role="group" aria-label="Stock of ${esc(i.name)}">${[['in','In','--ok'],['low','Low','--low'],['out','Out','--bad']].map(x=>`<button data-a="st" data-v="${x[0]}" data-id="${e}" data-k="${x[0]+e}" style="--c:var(${x[2]})" aria-pressed="${s==x[0]}">${x[1]}</button>`).join('')}</div>`}</li>`}).join('')}</ul>`:''}).join('')||`<p class="mut" style="margin-top:20px">${!ready?'':items.size?'No materials match this search and filter.':'Nothing here yet. Add your first material above.'}</p>`)}
+function drawS(){const s=shop(),row=(x,k)=>{const i=x.i,e=esc(i.id);return `<li class="it"><button class="nm" data-a="edit" data-id="${e}" data-k="e${e}">${esc(i.name)}<br><span class="sm mut" style="font-weight:400">${esc(x.why)}</span></button>${link(i.link)?link(i.link)+'Store</a>':''}${k?`<button data-a="unskip" data-id="${e}">Put back</button>`:`${trk(i)=='count'?`<input class="n" type="number" min="1" inputmode="numeric" data-got="${e}" value="${Math.max(25,x.q)}" aria-label="How many ${esc(i.name)} you bought">`:''}<button class="p" data-a="got" data-id="${e}" data-k="g${e}">Bought</button><button class="t" data-a="skip" data-id="${e}" aria-label="Skip ${esc(i.name)}">Skip</button>`}</li>`};
+ swap($('slist'),(CATS.map(c=>{const g=s.out.filter(x=>x.i.cat==c);return g.length?`<h3 class="cat">${c}</h3><ul>${g.map(x=>row(x)).join('')}</ul>`:''}).join('')||(ready?'<p class="mut" style="margin-top:20px;max-width:60ch">Nothing to buy. Items appear here when you mark a material low or out, or when a fly you plan to tie needs something you do not have.</p>':''))+(s.skip.length?`<h3 class="cat mut">Skipped for now</h3><ul>${s.skip.map(x=>row(x,1)).join('')}</ul>`:''))}
+// ---- pattern editor
+const blank=p=>({part:p,item:'',alts:[],qty:1,txt:''});
+function edit(p){draft=p?{id:p.id,name:p.name,link:p.link||'',notes:p.notes||'',lines:(p.lines||[]).map(l=>({alts:[],qty:1,...JSON.parse(JSON.stringify(l)),txt:items.get(l.item)?.name||''}))}:{id:null,name:'',link:'',notes:'',lines:['Hook','Bead','Thread','Tail','Body','Hackle'].map(blank)};drawEd();render();scrollTo(0,0);if(!p)$('en').focus()}
+function drawEd(){const d=draft;$('ped').innerHTML=`<h2>${d.id?'Edit pattern':'New pattern'}</h2>
+ <div style="display:grid;gap:12px;margin:16px 0"><label>Fly name<input id="en" value="${esc(d.name)}" required></label><label>Video or instructions link<input id="el" type="url" value="${esc(d.link)}" placeholder="https://"></label></div>
+ <h3>Materials</h3><p class="sm mut">Pick from the list or type to search. Leave a row empty to skip it.</p>
+ ${d.lines.map((l,n)=>{const m=items.get(l.item);return `<div class="el"><select id="ep${n}" data-part="${n}" aria-label="Part of the fly">${optsOf([...new Set([...Object.keys(PARTS),l.part])],l.part)}</select><div class="cb"><input id="em${n}" data-cb="${n}" value="${esc(l.txt)}" placeholder="Choose or search" aria-label="${esc(l.part)} material" role="combobox" aria-expanded="false"></div>
+ <div class="row">${m?`<span class="sm ${stat(m)[0]}" style="font-weight:600">${esc(stat(m)[1])}</span>`:''}${m&&trk(m)=='count'?`<label class="row" style="gap:6px">Per fly<input class="n" style="margin:0" id="eq${n}" data-per="${n}" type="number" min="1" value="${esc(l.qty||1)}"></label>`:''}
+ ${l.alts.map((a,j)=>`<span class="chip">or ${esc(items.get(a)?.name||'Deleted')}<button type="button" data-a="xalt" data-n="${n}" data-j="${j}" aria-label="Remove substitute">✕</button></span>`).join('')}
+ ${l.add?`<div class="cb" style="flex:1 1 220px"><input id="ea${n}" data-cb="${n}" data-alt="1" placeholder="Choose a substitute" aria-label="Substitute material" role="combobox" aria-expanded="false"></div>`:m?`<button type="button" class="t" data-a="alt" data-n="${n}">Add substitute</button>`:''}
+ <span class="g"></span><button type="button" class="t" data-a="xline" data-n="${n}">Remove</button></div></div>`}).join('')}
+ <button type="button" data-a="addline" style="margin:12px 0 18px">Add another material</button><label>Notes<textarea id="eo" rows="5">${esc(d.notes)}</textarea></label>
+ <p id="ee" class="bad" role="alert" style="margin-top:10px"></p><div class="row" style="margin-top:6px"><button class="p">Save pattern</button><button type="button" data-a="cancel">Cancel</button></div>`}
+$('ped').addEventListener('input',e=>{const t=e.target,d=draft;if(!d)return;if(t.id=='en')d.name=t.value;if(t.id=='el')d.link=t.value;if(t.id=='eo')d.notes=t.value;if(t.dataset.part)d.lines[t.dataset.part].part=t.value;if(t.dataset.per)d.lines[t.dataset.per].qty=Math.max(1,+t.value||1)});
+$('ped').addEventListener('submit',e=>{e.preventDefault();const d=draft,bad=d.lines.find(l=>l.txt.trim()&&!l.item);if(!d.name.trim())return $('ee').textContent='Give the fly a name.';
+ if(bad){$('ee').textContent=`"${bad.txt}" is not in your materials. Choose it from the list, or use the Add option there.`;return $('em'+d.lines.indexOf(bad)).focus()}
+ const same=[...pats.values()].find(p=>p.id!=d.id&&p.name.toLowerCase()==d.name.trim().toLowerCase());if(same)return $('ee').textContent='You already have a pattern called '+same.name+'.';
+ const id=d.id||ID(),lines=d.lines.filter(l=>l.item).map(l=>({part:l.part,item:l.item,name:l.txt,qty:l.qty||1,alts:l.alts,...l.note?{note:l.note}:{}}));
+ if(put('patterns',id,{...pats.get(id)||{plan:0,tied:0},name:d.name.trim(),link:d.link.trim(),notes:d.notes,lines})){draft=null;sel=id;render();scrollTo(0,0);say('Saved '+d.name.trim())}});
+// ---- searchable pull-down
+let cb=null;
+function openCb(inp,all){closeCb();const n=inp.dataset.cb,l=n=='shop'?null:draft.lines[n],q=all?'':inp.value.trim().toLowerCase(),want=l&&PARTS[l.part],W=q.split(/\s+/);
+ let r=sorted(items).filter(i=>{const t=(i.name+' '+i.cat).toLowerCase();return W.every(w=>t.includes(w))&&!(inp.dataset.alt&&(i.id==l.item||l.alts.includes(i.id)))});
+ r.sort((a,b)=>(b.cat==want)-(a.cat==want)||(av(b)>0)-(av(a)>0));
+ const opts=r.map(i=>({id:i.id,h:`<span>${esc(i.name)}</span><span class="${stat(i)[0]}">${esc(stat(i)[1])}</span>`}));
+ const raw=inp.value.trim();if(q&&!r.some(i=>i.name.toLowerCase()==q)){if(l)opts.push({add:raw,own:true,h:`<span>Add “${esc(raw)}”</span><span>I have it</span>`});opts.push({add:raw,own:false,h:`<span>Add “${esc(raw)}”</span><span>Need to buy</span>`})}
+ if(!opts.length)opts.push({h:'<span class="mut">Type a name to add your first material</span><span></span>'});
+ const ul=document.createElement('ul');ul.className='pop';ul.id='pop';ul.setAttribute('role','listbox');ul.innerHTML=opts.map((o,k)=>`<li role="option" id="o${k}" data-o="${k}">${o.h}</li>`).join('');
+ inp.parentNode.append(ul);inp.setAttribute('aria-expanded','true');inp.setAttribute('aria-controls','pop');cb={inp,ul,opts,k:-1};if(q)hi(0);
+ ul.addEventListener('pointerdown',e=>e.preventDefault());ul.addEventListener('click',e=>{const li=e.target.closest('li');if(li)pick(opts[li.dataset.o])})}
+function hi(k){if(!cb)return;cb.k=(k+cb.opts.length)%cb.opts.length;[...cb.ul.children].forEach((x,j)=>x.setAttribute('aria-selected',j==cb.k));cb.ul.children[cb.k].scrollIntoView({block:'nearest'});cb.inp.setAttribute('aria-activedescendant','o'+cb.k)}
+function closeCb(){if(cb){cb.ul.remove();cb.inp.setAttribute('aria-expanded','false');cb=null}}
+function pick(o){const{inp}=cb,n=inp.dataset.cb,l=n=='shop'?null:draft.lines[n];let id=o.id;if(!id&&!o.add)return;
+ if(!id){id=ID();const g=guess(o.add);if(!put('items',id,{name:o.add,cat:g!='Other'||!l?g:PARTS[l.part]||'Other',own:o.own,st:'in',qty:null}))return}
+ closeCb();if(!l){inp.value='';pi(items.get(id),{buy:true,skip:false});say(items.get(id).name+' is on the list');return render()}
+ if(inp.dataset.alt){l.alts.push(id);l.add=false}else{l.item=id;l.txt=items.get(id).name}
+ drawEd();badge();$('em'+(inp.dataset.alt?n:Math.min(+n+1,draft.lines.length-1))).focus({preventScroll:false});if(inp.dataset.alt)closeCb()}
+document.addEventListener('focusin',e=>{if(e.target.dataset?.cb){e.target.select();if(e.target.dataset.cb!='shop')openCb(e.target,true)}});
+document.addEventListener('focusout',e=>{if(e.target.dataset?.cb)closeCb();if(dirtyRender)setTimeout(render)});
+document.addEventListener('click',e=>{if(e.target.dataset?.cb&&!cb)openCb(e.target,true)});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset?.cb){if(t.dataset.cb!='shop'&&!t.dataset.alt){const l=draft.lines[t.dataset.cb];l.txt=t.value;l.item=[...items.values()].find(i=>i.name.toLowerCase()==t.value.trim().toLowerCase())?.id||''}openCb(t)}});
+document.addEventListener('keydown',e=>{if(!e.target.dataset?.cb)return;if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();if(!cb)openCb(e.target,true);hi(cb.k<0&&e.key=='ArrowUp'?-1:cb.k+(e.key=='ArrowDown'?1:-1))}else if(e.key=='Enter'){e.preventDefault();if(cb&&cb.k>=0)pick(cb.opts[cb.k])}else if(e.key=='Escape')closeCb()});
+// ---- backup file
+let dl=null,rest=null,busy=false;
+const COLS=['items','patterns'],mapOf=c=>c=='items'?items:pats,bare=({id,...d})=>JSON.parse(JSON.stringify(d));
+const canon=x=>Array.isArray(x)?x.map(canon):x&&typeof x=='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canon(x[k])])):x,same=(a,b)=>JSON.stringify(canon(a))==JSON.stringify(canon(b));
+const plural=(n,w)=>n+' '+w+(n==1?'':'s');
+function backupText(){const o={app:'fly-tying-bench',version:1,saved:new Date().toISOString()};for(const c of COLS)o[c]=Object.fromEntries(sorted(mapOf(c)).map(x=>[x.id,bare(x)]));return JSON.stringify(o,null,1)}
+function lastBk(){let t;try{t=localStorage.getItem('lastBackup')}catch{}if(t)$('bkt').textContent='Saves your inventory and patterns to one file you can restore from later. Last downloaded on this device: '+t+'.'}
+function readBackup(t){let o;try{o=JSON.parse(t)}catch{throw 'That file is not a fly tying backup.'}
+ const obj=x=>x&&typeof x=='object'&&!Array.isArray(x);if(o?.app!='fly-tying-bench'||!COLS.every(c=>obj(o[c])))throw 'That file is not a fly tying backup.';if(o.version!==1)throw 'That backup was made by a different version of this app.';
+ for(const c of COLS)for(const[id,d]of Object.entries(o[c])){if(!/^[\w-]{1,80}$/.test(id)||!obj(d)||typeof d.name!='string'||(c=='items'?typeof d.cat!='string':!Array.isArray(d.lines)||!d.lines.every(l=>obj(l)&&typeof l.item=='string'&&(l.alts===undefined||Array.isArray(l.alts)))))throw 'That backup file is damaged, so nothing was changed.'}
+ return o}
+$('bkf').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const o=readBackup(await f.text());rest=[];let ch=0,add=0;for(const c of COLS)for(const[id,d]of Object.entries(o[c])){const cur=mapOf(c).get(id);if(cur&&same(bare(cur),d))continue;cur?ch++:add++;rest.push([c,id,d])}
+  if(!rest.length)return say('Everything already matches that backup.');
+  const w=new Date(o.saved);$('rtx').textContent=`${isNaN(w)?'This backup':'Saved '+w.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})+'. It'} has ${plural(Object.keys(o.items).length,'material')} and ${plural(Object.keys(o.patterns).length,'pattern')}. Restoring brings back ${add} deleted and resets ${ch} changed since then. Anything you added after the backup stays.`;$('rgo').textContent='Restore';$('rdlg').showModal()}
+ catch(x){say(typeof x=='string'?x:'That file could not be read.')}});
+$('rdlg').addEventListener('cancel',e=>{if(busy)e.preventDefault()});
+// ---- buttons
+const today=()=>new Date().toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+async function copy(t,ok){try{await navigator.clipboard.writeText(t);say(ok)}catch{say('Copying was blocked by the browser.')}}
+const S=window.ftbSync;
+function drawSync(){const s=S.state,ago=s.at?new Date(s.at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+ const t={off:'Saved on this device only. Set up Google Drive sync',busy:'Syncing with Google Drive…',ok:'Synced with Google Drive, '+ago,wait:s.msg,error:'Sync stopped. '+s.msg}[s.s];
+ $('syt').textContent=t;$('syt').className='w '+({ok:'ok',error:'bad',wait:'low'}[s.s]||'mut');$('sinfo').textContent=t;$('son').hidden=!S.cfg();$('sf').hidden=!!S.cfg()}
+$('sf').addEventListener('submit',async e=>{e.preventDefault();const u=$('su').value.trim(),k=$('sk').value.trim();if(!S.okUrl(u))return $('serr').textContent='That is not the web app URL. It starts with https://script.google.com and ends in /exec.';
+ $('serr').textContent='Connecting…';await S.connect(u,k);const s=S.state;if(s.s=='ok'){$('serr').textContent='';$('sdlg').close();say('Connected to Google Drive')}else{const m=s.msg;S.disconnect();$('serr').textContent=m+(s.s=='wait'?' Not connected yet, so check the URL and access setting, then try again.':'')}});
+const A={
+ sync(){drawSync();$('sdlg').showModal()},sclose(){$('sdlg').close()},syncnow(){S.run()},
+ async gs(){try{copy(await(await fetch('google-script.txt')).text(),'Script copied. Paste it into Apps Script.')}catch{say('The script file could not be loaded. It is google-script.txt in the app folder.')}},
+ synclink(){const c=S.cfg();copy(location.origin+location.pathname+'#connect='+btoa(JSON.stringify([c.url,c.key])).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),'Link copied. Open it on your other device.')},
+ syncoff(){S.disconnect();$('sdlg').close();say('Disconnected. Your data stays here and in Google Drive.')},
+ newp(){edit()},open(b){sel=b.dataset.id;render();scrollTo(0,0)},back(){sel=null;render()},editp(){edit(pats.get(sel))},cancel(){draft=null;render()},
+ dupp(){const p=pats.get(sel);edit({...p,name:p.name+' copy'});draft.id=null;drawEd()},
+ delp(){const p=pats.get(sel);if(put('patterns',sel,null)){sel=null;render();say('Deleted '+p.name,restore('patterns',[p]))}},
+ plan(b){const p=pats.get(sel);put('patterns',sel,{...p,plan:Math.max(0,(p.plan||0)+ +b.dataset.d)});render()},
+ tie(){const p=pats.get(sel),n=Math.floor(+$('ptied').value);if(!(n>0))return say('Enter how many you tied.');const u=use(p,n,new Map),olds=[...u.used.keys()].map(i=>items.get(i));
+  if(!put('patterns',sel,{...p,tied:(p.tied||0)+n,plan:Math.max(0,(p.plan||0)-n),last:today()}))return;
+  for(const[id,q]of u.used){const i=items.get(id);pi(i,{qty:Math.max(0,i.qty-q),skip:false})}render();
+  const sh=u.short.filter(([id])=>own(items.get(id))&&trk(items.get(id))=='count').length;
+  say(`Logged ${n} ${p.name}. ${u.used.size?'Took out '+[...u.used].map(([i,q])=>q+' '+items.get(i).name).join(', ')+'.':'No counted items to take out.'}${sh?' Some counts were too low to cover it.':''}`,()=>{restore('items',olds)();put('patterns',p.id,p)})},
+ addline(){draft.lines.push(blank('Other'));drawEd();$('ep'+(draft.lines.length-1)).focus()},xline(b){draft.lines.splice(b.dataset.n,1);drawEd()},
+ alt(b){draft.lines[b.dataset.n].add=true;drawEd();$('ea'+b.dataset.n).focus()},xalt(b){draft.lines[b.dataset.n].alts.splice(b.dataset.j,1);drawEd()},
+ step(b){const i=items.get(b.dataset.id);pi(i,{own:true,qty:Math.max(0,(own(i)?i.qty||0:0)+ +b.dataset.d),skip:false});render()},
+ st(b){pi(items.get(b.dataset.id),{own:true,st:b.dataset.v,skip:false});render()},
+ edit(b){did=b.dataset.id;const i=items.get(did);$('dn').value=i.name;$('dc').innerHTML=optsOf(CATS,i.cat);$('dk').value=trk(i);$('dq').value=own(i)?i.qty??'':0;$('dl').value=lowAt(i);$('du').value=i.link||'';$('do').value=i.note||'';$('dcount').hidden=trk(i)!='count';
+  const u=sorted(pats).filter(p=>(p.lines||[]).some(l=>l.item==did||(l.alts||[]).includes(did))).map(p=>p.name);$('dused').textContent=u.length?'Used in '+u.join(', '):'Not used in any pattern yet';$('dlg').showModal()},
+ dclose(){$('dlg').close()},ddel(){const i=items.get(did);if(put('items',did,null)){$('dlg').close();render();say('Deleted '+i.name,restore('items',[i]))}},
+ got(b){const i=items.get(b.dataset.id),q=document.querySelector(`[data-got="${CSS.escape(i.id)}"]`),n=q?Math.floor(+q.value):0;if(q&&!(n>0))return say('Enter how many you bought.');
+  pi(i,{own:true,buy:false,skip:false,...trk(i)=='count'?{qty:(own(i)&&i.qty||0)+n}:{st:'in'}});render();say(i.name+' is in your inventory',restore('items',[i]))},
+ skip(b){const i=items.get(b.dataset.id);pi(i,{skip:true,buy:false});render();say('Skipped '+i.name,restore('items',[i]))},unskip(b){pi(items.get(b.dataset.id),{skip:false});render()},
+ undo(){const u=undo;$('toast').hidden=true;u&&u();render()},tclose(){$('toast').hidden=true},
+ async backup(){if(!dl)return;const n=new Date,p=x=>String(x).padStart(2,'0');try{await dl.save({filename:`fly-tying-backup-${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())}.json`,data:backupText()});try{localStorage.setItem('lastBackup',today())}catch{}lastBk();say(`Backup saved: ${plural(items.size,'material')} and ${plural(pats.size,'pattern')}`)}
+  catch(x){if(x?.code=='declined')return;say(x?.code=='rate_limited'?'A download is already waiting. Try again in a moment.':x?.code=='host_unavailable'?'This app cannot save files. Open the page in a browser to download a backup.':'The backup could not be downloaded. Try again, or open the page in a browser.')}},
+ pickfile(){$('bkf').click()},rclose(){if(!busy)$('rdlg').close()},
+ async restore(){if(busy||!rest)return;if(!db){$('rdlg').close();return say('Not connected, so nothing was restored.')}
+  busy=true;$('rgo').disabled=$('rno').disabled=true;let n=0,err=false;
+  for(const[c,id,d]of rest){$('rgo').textContent=`Restoring ${n+1} of ${rest.length}`;let ok=false;for(let t=0;t<5&&!ok;t++){try{await db.doc(c+'/'+id).set(d);ok=true}catch(x){if(!['unavailable','resource_exhausted'].includes(x?.code))break;await new Promise(r=>setTimeout(r,800*2**t))}}
+   if(!ok){err=true;break}mapOf(c).set(id,{...d,id});n++}
+  busy=false;$('rgo').disabled=$('rno').disabled=false;$('rdlg').close();const all=rest.length;rest=null;render();say(err?`Stopped after ${n} of ${all}. Choose the same file again to finish.`:`Restored ${plural(n,'record')} from your backup`)},
+ copyshop(){const s=shop().out;s.length?copy(s.map(x=>'- '+x.i.name+(x.q&&trk(x.i)=='count'?' ('+x.q+' needed)':'')+(x.i.link?' '+x.i.link:'')).join('\n'),'Shopping list copied'):say('The list is empty.')},
+ copyinv(){copy(['Material\tCategory\tStatus\tCount\tLink\tNotes',...sorted(items).map(i=>[i.name,i.cat,stat(i)[1],own(i)&&trk(i)=='count'?i.qty??'':'',i.link||'',i.note||''].map(x=>String(x).replace(/[\t\n]/g,' ')).join('\t'))].join('\n'),'Inventory copied. Paste it into any spreadsheet.')}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b)});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.q){const i=items.get(t.dataset.q);pi(i,{own:true,qty:t.value===''?null:Math.max(0,Math.floor(+t.value)),skip:false});dirtyRender=true}
+ if(t.id=='pplan'){put('patterns',sel,{...pats.get(sel),plan:Math.max(0,Math.floor(+t.value)||0)});dirtyRender=true}
+ if(t.id=='dk')$('dcount').hidden=t.value!='count'});
+$('df').addEventListener('submit',e=>{e.preventDefault();const i=items.get(did);if(!i)return $('dlg').close();const k=$('dk').value,q=$('dq').value===''?null:Math.max(0,Math.floor(+$('dq').value));
+ if(pi(i,{name:$('dn').value.trim()||i.name,cat:$('dc').value,track:k,...k=='count'?{qty:q,low:Math.max(0,+$('dl').value||0),own:own(i)||q>0}:{},link:$('du').value.trim(),note:$('do').value.trim()})){$('dlg').close();render()}});
+$('qc').innerHTML=optsOf(CATS,'Hooks');
+$('qc').addEventListener('change',()=>qcTouched=true);
+$('qn').addEventListener('input',()=>{const n=$('qn').value.trim();if(!qcTouched&&n)$('qc').value=guess(n);const s=[...items.values()].find(i=>i.name.toLowerCase()==n.toLowerCase());$('qd').textContent=s?`You already have ${s.name} listed: ${stat(s)[1].toLowerCase()}.`:''});
+$('qa').addEventListener('submit',e=>{e.preventDefault();const n=$('qn').value.trim();if(!n)return;if([...items.values()].some(i=>i.name.toLowerCase()==n.toLowerCase()))return;
+ const c=$('qc').value,q=$('qq').value;if(!put('items',ID(),{name:n,cat:c,own:true,st:'in',track:q!==''||COUNTED.includes(c)?'count':'status',qty:q===''?null:Math.max(0,Math.floor(+q))}))return;
+ $('qn').value=$('qq').value='';qcTouched=false;$('qn').focus();render();say('Added '+n+' to '+c)});
+S.onchange(drawSync);if(window.ftbInvite){if(S.cfg())say('This device is already connected.');else{[$('su').value,$('sk').value]=window.ftbInvite;$('serr').textContent='Choose Connect to link this device to your data.';drawSync();$('sdlg').showModal()}}
+$('sa').addEventListener('submit',e=>e.preventDefault());
+for(const i of['pq','pf','iq','if'])$(i).addEventListener('input',render);
+const route=()=>{const h=location.hash.slice(1);view=['patterns','inventory','shopping'].includes(h)?h:'patterns';closeCb();document.activeElement?.blur?.();render()};
+document.querySelector('nav a').addEventListener('click',()=>{if(view=='patterns'&&!draft){sel=null;render()}});
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+function start(s){if(s?.draft||s?.sel){draft=s.draft||null;sel=s.sel||null;if(draft)drawEd()}route();boot()}
+async function boot(){
+ lastBk();window.claude?.use('downloads').then(d=>{dl=d;$('bkd').hidden=!d},()=>{});
+ const slow=setTimeout(()=>note('Your saved data is taking a while to load. Still trying…'),10000);
+ try{db=await window.claude?.use('db')}catch{}
+ if(!db){clearTimeout(slow);return note('Your saved data is not available in this view. Open this page from your Claude account while signed in.')}
+ const got={};for(const c of['items','patterns'])db.collection(c).limit(1000).onSnapshot(s=>{if(!s.metadata.fromCache||s.size){got[c]=1;if(got.items&&got.patterns){ready=1;$('bk').hidden=false}}if(got.items&&got.patterns&&!s.metadata.fromCache){clearTimeout(slow);note('')}take(c,s.docs);if(draft&&c=='items'&&!$('ped').contains(document.activeElement))drawEd()},
+  ()=>{clearTimeout(slow);db=null;note('The connection to your saved data was lost. Reload the page to reconnect.')})}
+window.claude?.hot?.snapshot?.(()=>({draft,sel}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script></body></html>

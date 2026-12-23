@@ -1,0 +1,67 @@
+// Fly tying bench: keeps the app's data in one file in your Google Drive.
+// 1. Run "setup" once and copy the key it prints.
+// 2. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.
+
+const FILE_NAME = 'fly-tying-bench-data.json';
+const KEEP_DAILY = 14; // dated safety copies to keep
+
+function setup() {
+  const p = PropertiesService.getScriptProperties();
+  if (!p.getProperty('KEY')) p.setProperty('KEY', (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''));
+  folder_();
+  console.log('Your sync key: ' + p.getProperty('KEY'));
+}
+
+function folder_() {
+  const p = PropertiesService.getScriptProperties(), id = p.getProperty('FOLDER');
+  if (id) { try { const f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (e) {} }
+  const f = DriveApp.createFolder('Fly tying bench');
+  p.setProperty('FOLDER', f.getId());
+  return f;
+}
+
+function file_() {
+  const it = folder_().getFilesByName(FILE_NAME);
+  while (it.hasNext()) { const f = it.next(); if (!f.isTrashed()) return f; }
+  return null;
+}
+
+function daily_(text) { // first save of each day keeps a copy of how things were
+  const p = PropertiesService.getScriptProperties();
+  const day = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  if (p.getProperty('DAY') === day) return;
+  const dir = folder_(), old = [], it = dir.getFiles();
+  dir.createFile('before-' + day + '.json', text, 'application/json');
+  p.setProperty('DAY', day);
+  while (it.hasNext()) { const f = it.next(); if (/^before-\d{4}-\d\d-\d\d\.json$/.test(f.getName())) old.push(f); }
+  old.sort((a, b) => a.getName() < b.getName() ? 1 : -1).slice(KEEP_DAILY).forEach(f => f.setTrashed(true));
+}
+
+function doPost(e) {
+  const out = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+  const lock = LockService.getScriptLock();
+  let locked = false;
+  try {
+    const q = JSON.parse(e.postData.contents);
+    const key = PropertiesService.getScriptProperties().getProperty('KEY');
+    if (!key || q.key !== key) return out({ error: 'key' });
+    lock.waitLock(20000); locked = true;
+    const f = file_(), text = f ? f.getBlob().getDataAsString('UTF-8') : null;
+    let cur = null;
+    if (text !== null) { try { cur = JSON.parse(text); } catch (x) { return out({ error: 'damaged' }); } }
+    const rev = cur ? cur.rev || 0 : 0;
+    if (q.action === 'get') return out({ ok: true, rev: rev, data: cur });
+    if (q.action !== 'put') return out({ error: 'action' });
+    if (q.base !== rev) return out({ conflict: true, rev: rev, data: cur });
+    const d = q.data;
+    if (!d || d.app !== 'fly-tying-bench' || !d.items || !d.patterns) return out({ error: 'data' });
+    d.rev = rev + 1; d.saved = new Date().toISOString();
+    if (f) { daily_(text); f.setContent(JSON.stringify(d, null, 1)); }
+    else folder_().createFile(FILE_NAME, JSON.stringify(d, null, 1), 'application/json');
+    return out({ ok: true, rev: d.rev });
+  } catch (x) {
+    return out({ error: 'server', message: String(x) });
+  } finally { if (locked) lock.releaseLock(); }
+}
+
+function doGet() { return ContentService.createTextOutput('Fly tying bench sync is running.'); }
