@@ -18,12 +18,15 @@ function merge(base,mine,theirs){const out=empty();for(const c of COLS)for(const
   else{v={};for(const k of new Set([...Object.keys(r),...Object.keys(l)])){const x=field(b,l,r,k);if(x!==undefined)v[k]=x}}
   if(v)out[c][id]=v}return out}
 // ---- sync
-let state={s:'off'},busy=false,again=false,timer,wait=0,listen=()=>{};
+let odd=0,state={s:'off'},busy=false,again=false,timer,wait=0,listen=()=>{};
 const cfg=()=>rd('ftb.sync',null),set=(s,msg)=>{state={s,msg,at:rd('ftb.last',null)};listen(state)};
 const dirty=()=>!eq(pick(rd('ftb.base',null)),local);
 async function call(body){const c=cfg(),ac=new AbortController,t=setTimeout(()=>ac.abort(),45000);
  try{const r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,key:c.key}),redirect:'follow',credentials:'omit',signal:ac.signal});
-  const t=await r.text();let j;try{j=JSON.parse(t)}catch{throw{hard:'Google answered, but not with data. Check that the script is deployed as a web app with access set to Anyone.'}}
+  const t=await r.text();let j;try{j=JSON.parse(t)}catch{if(!rd('ftb.last',null))throw{hard:'Google answered, but not with data. Check that the script is deployed as a web app with access set to Anyone.'};
+   // it has worked before, so this is nearly always a brief Google error page: keep trying
+   throw{soft:++odd<6?'Google had a brief problem. Changes are saved on this device and sync will try again.':'Google keeps sending an error page. Changes are saved on this device and sync will keep trying. If this lasts all day, check the script deployment.'}}
+  odd=0;
   if(j.error=='key')throw{hard:'The sync key does not match. Copy it again from the script.'};
   if(j.error=='damaged')throw{hard:'The data file in Google Drive cannot be read, so sync has stopped and this device was left alone. To rebuild it from this device, delete fly-tying-bench-data.json from the Fly tying bench folder, then choose Sync now.'};
   if(j.error)throw{soft:'Google Drive had a problem. Sync will try again.'};return j}finally{clearTimeout(t)}}
