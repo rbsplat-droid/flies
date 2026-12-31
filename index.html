@@ -55,6 +55,10 @@ main{padding-block:26px 110px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px;margin-top:18px}
 .card{display:block;width:100%;height:100%;text-align:left;background:var(--soft);border-color:var(--soft);padding:16px;font-weight:400}
 .card:hover{border-color:var(--btn)}
+.card{display:grid;grid-template-columns:88px 1fr;gap:14px;align-items:center;padding:12px}
+.th{display:grid;grid-template:100%/100%;place-items:center;width:88px;height:88px;flex:none;border-radius:6px;overflow:hidden;background:var(--bg);color:var(--mut)}.th img{width:100%;height:100%;object-fit:cover}.th svg{width:58px;opacity:.55}
+#epic{display:flex;gap:14px;align-items:center;margin-top:16px}
+.pv{padding:0;border:0;background:none;display:block;margin:14px 0 8px;max-width:100%}.pv img{display:block;max-width:100%;max-height:300px;border-radius:8px}
 .bar{display:block;height:7px;border-radius:4px;background:var(--line);margin:12px 0 8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
 .ln{display:grid;grid-template-columns:110px 1fr auto;gap:4px 14px;padding:11px 0;border-top:1px solid var(--line);align-items:baseline}
 .ln>:last-child{font-weight:600;text-align:right}
@@ -97,7 +101,7 @@ main{padding-block:26px 110px}
  <form id="sa" autocomplete="off" class="row" style="margin-top:14px"><div class="cb g"><input id="sq" data-cb="shop" placeholder="Add anything to the list" aria-label="Add to shopping list" role="combobox" aria-expanded="false"></div></form>
  <div id="slist"></div>
 </section>
-<footer id="bk" hidden style="margin-top:44px;padding-top:18px;border-top:1px solid var(--line)"><h3>Backup</h3><p class="sm mut" id="bkt" style="margin:4px 0 10px">Saves your inventory and patterns to one file you can restore from later.</p>
+<footer id="bk" hidden style="margin-top:44px;padding-top:18px;border-top:1px solid var(--line)"><h3>Backup</h3><p class="sm mut" id="bkt" style="margin:4px 0 10px">Saves your inventory, patterns and pictures to one file you can restore from later.</p>
 <div class="row"><button id="bkd" data-a="backup" hidden>Download backup</button><button data-a="pickfile">Restore from backup</button><input id="bkf" type="file" accept=".json,application/json" hidden aria-label="Backup file"></div></footer>
 </main>
 <style>
@@ -120,6 +124,8 @@ dialog form{display:grid;gap:12px}.two{display:grid;grid-template-columns:1fr 1f
 <ol style="margin:0;padding-left:22px;display:grid;gap:8px"><li>Sign in to the Google account you want to use and open <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">a new Apps Script project</a>.</li><li>Delete what is there, then paste this in and save. <button type="button" data-a="gs">Copy script</button></li><li>Choose <b>setup</b> in the toolbar, then Run. Approve access when asked, and copy the key shown in the log.</li><li>Choose Deploy, New deployment, type Web app. Set "Execute as" to Me and "Who has access" to Anyone. Copy the web app URL, which ends in /exec.</li></ol>
 <label>Web app URL<input id="su" type="url" required placeholder="https://script.google.com/macros/s/…/exec"></label><label>Sync key<input id="sk" required></label><p id="serr" class="bad" role="alert"></p>
 <div class="row"><button class="p">Connect</button><button type="button" data-a="sclose">Not now</button></div></form></dialog>
+<input id="pf1" type="file" accept="image/*" hidden aria-label="Picture file"><input id="pf2" type="file" accept="image/*" capture="environment" hidden aria-label="Take a photo">
+<dialog id="pdlg" aria-label="Fly picture" style="width:auto;max-width:calc(100vw - 16px);padding:10px"><img id="pbig" alt="" style="display:block;max-width:100%;max-height:78vh;margin:auto;border-radius:6px"><button data-a="pclose" style="margin-top:10px">Close</button></dialog>
 <div id="toast" role="status" hidden></div>
 <script src="store.js"></script>
 <script>
@@ -193,11 +199,12 @@ function drawP(){
  const q=$('pq').value.toLowerCase().split(/\s+/),f=$('pf').value;
  const l=sorted(pats).filter(p=>{const t=(p.name+' '+(p.lines||[]).map(x=>items.get(x.item)?.name).join(' ')).toLowerCase();return q.every(w=>t.includes(w))&&(f!='ready'||maxFlies(p)>0)&&(f!='plan'||p.plan>0)});
  swap($('pcards'),l.map(p=>{const L=p.lines||[],h=L.filter(x=>line(x).s!='missing').length,mx=maxFlies(p);
-  return `<button class="card" data-a="open" data-id="${esc(p.id)}" data-k="p${esc(p.id)}"><h3>${esc(p.name)}</h3><span class="bar"><i style="width:${L.length?h/L.length*100:0}%"></i></span><b class="${mx?'ok':'bad'}">${!L.length?'No materials yet':mx?'Ready to tie'+(mx<500?', up to '+mx:''):'Missing '+(L.length-h)+' of '+L.length}</b>${p.plan>0?`<br><span class="mut sm">Planning ${esc(p.plan)}</span>`:''}</button>`}).join('')||`<p class="mut">${!ready?'':pats.size?'No flies match.':'No patterns yet. Choose New pattern to enter your first recipe.'}</p>`)}
+  return `<button class="card" data-a="open" data-id="${esc(p.id)}" data-k="p${esc(p.id)}">${thumb(p)}<span><h3>${esc(p.name)}</h3><span class="bar"><i style="width:${L.length?h/L.length*100:0}%"></i></span><b class="${mx?'ok':'bad'}">${!L.length?'No materials yet':mx?'Ready to tie'+(mx<500?', up to '+mx:''):'Missing '+(L.length-h)+' of '+L.length}</b>${p.plan>0?`<br><span class="mut sm">Planning ${esc(p.plan)}</span>`:''}</span></button>`}).join('')||`<p class="mut">${!ready?'':pats.size?'No flies match.':'No patterns yet. Choose New pattern to enter your first recipe.'}</p>`)}
 function drawOne(p){const mx=maxFlies(p),L=p.lines||[],miss=L.filter(l=>line(l).s=='missing').length;
  swap($('pone'),`<button class="t" data-a="back" style="margin-left:-8px">All patterns</button>
  <div class="row"><h2 style="flex:1 1 260px">${esc(p.name)}</h2><button data-a="editp">Edit</button><button data-a="dupp">Duplicate</button><button class="t bad" data-a="delp">Delete</button></div>
  <p style="margin-top:8px"><b class="${mx?'ok':'bad'}">${mx?'You can tie '+(mx<500?'up to '+mx:'this')+' now':L.length?miss+(miss==1?' material':' materials')+' missing':'No materials yet'}</b>${p.tied?` <span class="mut">Tied ${esc(p.tied)} so far${p.last?', last on '+esc(p.last):''}</span>`:''}${link(p.link)?`<br>${link(p.link)}Watch or read the instructions</a>`:''}</p>
+ ${window.ftbPics.url(p.pic)?`<button class="pv" data-a="big" aria-label="View larger picture of ${esc(p.name)}"><img src="${esc(window.ftbPics.url(p.pic))}" alt="${esc(p.name)}"></button>`:p.pic?'<p class="sm mut" style="margin-top:10px">The picture has not reached this device yet.</p>':''}${p.pic?'':`<div class="row" style="margin-top:12px">${picBtns(false)}</div>`}
  <div class="act"><div><h3>Plan to tie</h3><p class="sm mut" style="margin:4px 0 8px">Anything missing goes on the shopping list.</p><div class="st"><button data-a="plan" data-d="-1" data-k="pl-" aria-label="Fewer">−</button><input class="n" type="number" min="0" id="pplan" value="${esc(p.plan||0)}" aria-label="Flies planned"><button data-a="plan" data-d="1" data-k="pl+" aria-label="More">+</button><button data-a="plan" data-d="6" data-k="pl6" style="width:auto;font-size:16px;padding:0 12px">+6</button></div></div>
  <div><h3>Log flies tied</h3><p class="sm mut" style="margin:4px 0 8px">Takes counted hooks, beads and eyes out of stock.</p><div class="row"><input class="n" type="number" min="1" id="ptied" value="${esc(p.plan||1)}" aria-label="Flies tied"><button class="p" data-a="tie">Log tied</button></div></div></div>
  <ul>${L.map(l=>{const r=line(l),m=items.get(l.item),s=r.s=='have'?stat(m):r.s=='sub'?['ok','Substitute']:['bad','Missing'];
@@ -210,10 +217,17 @@ function drawI(){const q=$('iq').value.toLowerCase().split(/\s+/),f=$('if').valu
 function drawS(){const s=shop(),row=(x,k)=>{const i=x.i,e=esc(i.id);return `<li class="it"><button class="nm" data-a="edit" data-id="${e}" data-k="e${e}">${esc(i.name)}<br><span class="sm mut" style="font-weight:400">${esc(x.why)}</span></button>${link(i.link)?link(i.link)+'Store</a>':''}${k?`<button data-a="unskip" data-id="${e}">Put back</button>`:`${trk(i)=='count'?`<input class="n" type="number" min="1" inputmode="numeric" data-got="${e}" value="${Math.max(25,x.q)}" aria-label="How many ${esc(i.name)} you bought">`:''}<button class="p" data-a="got" data-id="${e}" data-k="g${e}">Bought</button><button class="t" data-a="skip" data-id="${e}" aria-label="Skip ${esc(i.name)}">Skip</button>`}</li>`};
  swap($('slist'),(CATS.map(c=>{const g=s.out.filter(x=>x.i.cat==c);return g.length?`<h3 class="cat">${c}</h3><ul>${g.map(x=>row(x)).join('')}</ul>`:''}).join('')||(ready?'<p class="mut" style="margin-top:20px;max-width:60ch">Nothing to buy. Items appear here when you mark a material low or out, or when a fly you plan to tie needs something you do not have.</p>':''))+(s.skip.length?`<h3 class="cat mut">Skipped for now</h3><ul>${s.skip.map(x=>row(x,1)).join('')}</ul>`:''))}
 // ---- pattern editor
+const NOPIC='<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M44 19h3a4 4 0 1 0-4-4M39 21H16c-7 0-9 21 3 21 6 0 8-7 6-11l-3 3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const thumb=p=>{const u=window.ftbPics.url(p.pic);return `<span class="th">${u?`<img src="${esc(u)}" alt="" loading="lazy">`:NOPIC}</span>`};
+const picBtns=has=>`<button type="button" data-a="pic">${has?'Change picture':'Add picture'}</button>${matchMedia('(pointer:coarse)').matches?'<button type="button" data-a="cam">Take photo</button>':''}${has?'<button type="button" class="t bad" data-a="xpic">Remove</button>':''}`;
+function drawPic(){const u=window.ftbPics.url(draft.pic);$('epic').innerHTML=`<span class="th">${u?`<img src="${esc(u)}" alt="Picture of this fly">`:NOPIC}</span><div class="g"><div class="row">${picBtns(draft.pic)}</div><p class="sm mut" style="margin-top:6px">You can also paste a copied picture here with Ctrl+V.</p></div>`}
+async function setPic(f){const d=draft,id=sel;if(!f)return;if(!f.type.startsWith('image/')&&f.type)return say('That file is not a picture.');try{const pic=await window.ftbPics.add(f);if(d){if(draft==d){d.pic=pic;drawPic()}}else if(pats.has(id)){put('patterns',id,{...pats.get(id),pic});render();say('Picture added')}}catch(x){say(typeof x=='string'?x:'That picture could not be added.')}}
+for(const i of['pf1','pf2'])$(i).addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';setPic(f)});
+document.addEventListener('paste',e=>{const f=[...e.clipboardData?.files||[]].find(f=>f.type.startsWith('image/'));if(f&&view=='patterns'&&(draft||sel)){e.preventDefault();setPic(f)}});
 const blank=p=>({part:p,item:'',alts:[],qty:1,txt:''});
-function edit(p){draft=p?{id:p.id,name:p.name,link:p.link||'',notes:p.notes||'',lines:(p.lines||[]).map(l=>({alts:[],qty:1,...JSON.parse(JSON.stringify(l)),txt:items.get(l.item)?.name||''}))}:{id:null,name:'',link:'',notes:'',lines:['Hook','Bead','Thread','Tail','Body','Hackle'].map(blank)};drawEd();render();scrollTo(0,0);if(!p)$('en').focus()}
+function edit(p){draft=p?{id:p.id,pic:p.pic,name:p.name,link:p.link||'',notes:p.notes||'',lines:(p.lines||[]).map(l=>({alts:[],qty:1,...JSON.parse(JSON.stringify(l)),txt:items.get(l.item)?.name||''}))}:{id:null,name:'',link:'',notes:'',lines:['Hook','Bead','Thread','Tail','Body','Hackle'].map(blank)};drawEd();render();scrollTo(0,0);if(!p)$('en').focus()}
 function drawEd(){const d=draft;$('ped').innerHTML=`<h2>${d.id?'Edit pattern':'New pattern'}</h2>
- <div style="display:grid;gap:12px;margin:16px 0"><label>Fly name<input id="en" value="${esc(d.name)}" required></label><label>Video or instructions link<input id="el" type="url" value="${esc(d.link)}" placeholder="https://"></label></div>
+ <div id="epic"></div><div style="display:grid;gap:12px;margin:16px 0"><label>Fly name<input id="en" value="${esc(d.name)}" required></label><label>Video or instructions link<input id="el" type="url" value="${esc(d.link)}" placeholder="https://"></label></div>
  <h3>Materials</h3><p class="sm mut">Pick from the list or type to search. Leave a row empty to skip it.</p>
  ${d.lines.map((l,n)=>{const m=items.get(l.item);return `<div class="el"><select id="ep${n}" data-part="${n}" aria-label="Part of the fly">${optsOf([...new Set([...Object.keys(PARTS),l.part])],l.part)}</select><div class="cb"><input id="em${n}" data-cb="${n}" value="${esc(l.txt)}" placeholder="Choose or search" aria-label="${esc(l.part)} material" role="combobox" aria-expanded="false"></div>
  <div class="row">${m?`<span class="sm ${stat(m)[0]}" style="font-weight:600">${esc(stat(m)[1])}</span>`:''}${m&&trk(m)=='count'?`<label class="row" style="gap:6px">Per fly<input class="n" style="margin:0" id="eq${n}" data-per="${n}" type="number" min="1" value="${esc(l.qty||1)}"></label>`:''}
@@ -221,13 +235,13 @@ function drawEd(){const d=draft;$('ped').innerHTML=`<h2>${d.id?'Edit pattern':'N
  ${l.add?`<div class="cb" style="flex:1 1 220px"><input id="ea${n}" data-cb="${n}" data-alt="1" placeholder="Choose a substitute" aria-label="Substitute material" role="combobox" aria-expanded="false"></div>`:m?`<button type="button" class="t" data-a="alt" data-n="${n}">Add substitute</button>`:''}
  <span class="g"></span><button type="button" class="t" data-a="xline" data-n="${n}">Remove</button></div></div>`}).join('')}
  <button type="button" data-a="addline" style="margin:12px 0 18px">Add another material</button><label>Notes<textarea id="eo" rows="5">${esc(d.notes)}</textarea></label>
- <p id="ee" class="bad" role="alert" style="margin-top:10px"></p><div class="row" style="margin-top:6px"><button class="p">Save pattern</button><button type="button" data-a="cancel">Cancel</button></div>`}
+ <p id="ee" class="bad" role="alert" style="margin-top:10px"></p><div class="row" style="margin-top:6px"><button class="p">Save pattern</button><button type="button" data-a="cancel">Cancel</button></div>`;drawPic()}
 $('ped').addEventListener('input',e=>{const t=e.target,d=draft;if(!d)return;if(t.id=='en')d.name=t.value;if(t.id=='el')d.link=t.value;if(t.id=='eo')d.notes=t.value;if(t.dataset.part)d.lines[t.dataset.part].part=t.value;if(t.dataset.per)d.lines[t.dataset.per].qty=Math.max(1,+t.value||1)});
 $('ped').addEventListener('submit',e=>{e.preventDefault();const d=draft,bad=d.lines.find(l=>l.txt.trim()&&!l.item);if(!d.name.trim())return $('ee').textContent='Give the fly a name.';
  if(bad){$('ee').textContent=`"${bad.txt}" is not in your materials. Choose it from the list, or use the Add option there.`;return $('em'+d.lines.indexOf(bad)).focus()}
  const same=[...pats.values()].find(p=>p.id!=d.id&&p.name.toLowerCase()==d.name.trim().toLowerCase());if(same)return $('ee').textContent='You already have a pattern called '+same.name+'.';
  const id=d.id||ID(),lines=d.lines.filter(l=>l.item).map(l=>({part:l.part,item:l.item,name:l.txt,qty:l.qty||1,alts:l.alts,...l.note?{note:l.note}:{}}));
- if(put('patterns',id,{...pats.get(id)||{plan:0,tied:0},name:d.name.trim(),link:d.link.trim(),notes:d.notes,lines})){draft=null;sel=id;render();scrollTo(0,0);say('Saved '+d.name.trim())}});
+ if(put('patterns',id,{...pats.get(id)||{plan:0,tied:0},name:d.name.trim(),link:d.link.trim(),notes:d.notes,lines,pic:d.pic})){draft=null;sel=id;render();scrollTo(0,0);say('Saved '+d.name.trim())}});
 // ---- searchable pull-down
 let cb=null;
 function openCb(inp,all){closeCb();const n=inp.dataset.cb,l=n=='shop'?null:draft.lines[n],q=all?'':inp.value.trim().toLowerCase(),want=l&&PARTS[l.part],W=q.split(/\s+/);
@@ -256,14 +270,15 @@ let dl=null,rest=null,busy=false;
 const COLS=['items','patterns'],mapOf=c=>c=='items'?items:pats,bare=({id,...d})=>JSON.parse(JSON.stringify(d));
 const canon=x=>Array.isArray(x)?x.map(canon):x&&typeof x=='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canon(x[k])])):x,same=(a,b)=>JSON.stringify(canon(a))==JSON.stringify(canon(b));
 const plural=(n,w)=>n+' '+w+(n==1?'':'s');
-function backupText(){const o={app:'fly-tying-bench',version:1,saved:new Date().toISOString()};for(const c of COLS)o[c]=Object.fromEntries(sorted(mapOf(c)).map(x=>[x.id,bare(x)]));return JSON.stringify(o,null,1)}
-function lastBk(){let t;try{t=localStorage.getItem('lastBackup')}catch{}if(t)$('bkt').textContent='Saves your inventory and patterns to one file you can restore from later. Last downloaded on this device: '+t+'.'}
+async function backupText(){const o={app:'fly-tying-bench',version:1,saved:new Date().toISOString()};for(const c of COLS)o[c]=Object.fromEntries(sorted(mapOf(c)).map(x=>[x.id,bare(x)]));o.pics=await window.ftbPics.dump();return JSON.stringify(o,null,1)}
+function lastBk(){let t;try{t=localStorage.getItem('lastBackup')}catch{}if(t)$('bkt').textContent='Saves your inventory, patterns and pictures to one file you can restore from later. Last downloaded on this device: '+t+'.'}
 function readBackup(t){let o;try{o=JSON.parse(t)}catch{throw 'That file is not a fly tying backup.'}
  const obj=x=>x&&typeof x=='object'&&!Array.isArray(x);if(o?.app!='fly-tying-bench'||!COLS.every(c=>obj(o[c])))throw 'That file is not a fly tying backup.';if(o.version!==1)throw 'That backup was made by a different version of this app.';
  for(const c of COLS)for(const[id,d]of Object.entries(o[c])){if(!/^[\w-]{1,80}$/.test(id)||!obj(d)||typeof d.name!='string'||(c=='items'?typeof d.cat!='string':!Array.isArray(d.lines)||!d.lines.every(l=>obj(l)&&typeof l.item=='string'&&(l.alts===undefined||Array.isArray(l.alts)))))throw 'That backup file is damaged, so nothing was changed.'}
+ if(o.pics!==undefined&&(!obj(o.pics)||!Object.entries(o.pics).every(([k,v])=>/^[a-f0-9]{32}$/.test(k)&&typeof v=='string'&&/^[A-Za-z0-9+/]+=*$/.test(v))))throw 'That backup file is damaged, so nothing was changed.';
  return o}
 $('bkf').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
- try{const o=readBackup(await f.text());rest=[];let ch=0,add=0;for(const c of COLS)for(const[id,d]of Object.entries(o[c])){const cur=mapOf(c).get(id);if(cur&&same(bare(cur),d))continue;cur?ch++:add++;rest.push([c,id,d])}
+ try{const o=readBackup(await f.text());await window.ftbPics.load(o.pics||{});rest=[];let ch=0,add=0;for(const c of COLS)for(const[id,d]of Object.entries(o[c])){const cur=mapOf(c).get(id);if(cur&&same(bare(cur),d))continue;cur?ch++:add++;rest.push([c,id,d])}
   if(!rest.length)return say('Everything already matches that backup.');
   const w=new Date(o.saved);$('rtx').textContent=`${isNaN(w)?'This backup':'Saved '+w.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})+'. It'} has ${plural(Object.keys(o.items).length,'material')} and ${plural(Object.keys(o.patterns).length,'pattern')}. Restoring brings back ${add} deleted and resets ${ch} changed since then. Anything you added after the backup stays.`;$('rgo').textContent='Restore';$('rdlg').showModal()}
  catch(x){say(typeof x=='string'?x:'That file could not be read.')}});
@@ -273,7 +288,7 @@ const today=()=>new Date().toLocaleDateString(undefined,{month:'short',day:'nume
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);say(ok)}catch{say('Copying was blocked by the browser.')}}
 const S=window.ftbSync;
 function drawSync(){const s=S.state,ago=s.at?new Date(s.at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
- const t={off:'Saved on this device only. Set up Google Drive sync',busy:'Syncing with Google Drive…',ok:'Synced with Google Drive, '+ago,wait:s.msg,error:'Sync stopped. '+s.msg}[s.s];
+ const t={off:'Saved on this device only. Set up Google Drive sync',busy:'Syncing with Google Drive…',ok:'Synced with Google Drive, '+ago+(s.msg?'. '+s.msg:''),wait:s.msg,error:'Sync stopped. '+s.msg}[s.s];
  $('syt').textContent=t;$('syt').className='w '+({ok:'ok',error:'bad',wait:'low'}[s.s]||'mut');$('sinfo').textContent=t;$('son').hidden=!S.cfg();$('sf').hidden=!!S.cfg()}
 $('sf').addEventListener('submit',async e=>{e.preventDefault();const u=$('su').value.trim(),k=$('sk').value.trim();if(!S.okUrl(u))return $('serr').textContent='That is not the web app URL. It starts with https://script.google.com and ends in /exec.';
  $('serr').textContent='Connecting…';await S.connect(u,k);const s=S.state;if(s.s=='ok'){$('serr').textContent='';$('sdlg').close();say('Connected to Google Drive')}else{const m=s.msg;S.disconnect();$('serr').textContent=m+(s.s=='wait'?' Not connected yet, so check the URL and access setting, then try again.':'')}});
@@ -282,6 +297,7 @@ const A={
  async gs(){try{copy(await(await fetch('google-script.txt')).text(),'Script copied. Paste it into Apps Script.')}catch{say('The script file could not be loaded. It is google-script.txt in the app folder.')}},
  synclink(){const c=S.cfg();copy(location.origin+location.pathname+'#connect='+btoa(JSON.stringify([c.url,c.key])).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),'Link copied. Open it on your other device.')},
  syncoff(){S.disconnect();$('sdlg').close();say('Disconnected. Your data stays here and in Google Drive.')},
+ pic(){$('pf1').click()},cam(){$('pf2').click()},xpic(){draft.pic=undefined;drawPic()},big(){const p=pats.get(sel);$('pbig').src=window.ftbPics.url(p.pic);$('pbig').alt=p.name;$('pdlg').showModal()},pclose(){$('pdlg').close()},
  newp(){edit()},open(b){sel=b.dataset.id;render();scrollTo(0,0)},back(){sel=null;render()},editp(){edit(pats.get(sel))},cancel(){draft=null;render()},
  dupp(){const p=pats.get(sel);edit({...p,name:p.name+' copy'});draft.id=null;drawEd()},
  delp(){const p=pats.get(sel);if(put('patterns',sel,null)){sel=null;render();say('Deleted '+p.name,restore('patterns',[p]))}},
@@ -302,7 +318,7 @@ const A={
   pi(i,{own:true,buy:false,skip:false,...trk(i)=='count'?{qty:(own(i)&&i.qty||0)+n}:{st:'in'}});render();say(i.name+' is in your inventory',restore('items',[i]))},
  skip(b){const i=items.get(b.dataset.id);pi(i,{skip:true,buy:false});render();say('Skipped '+i.name,restore('items',[i]))},unskip(b){pi(items.get(b.dataset.id),{skip:false});render()},
  undo(){const u=undo;$('toast').hidden=true;u&&u();render()},tclose(){$('toast').hidden=true},
- async backup(){if(!dl)return;const n=new Date,p=x=>String(x).padStart(2,'0');try{await dl.save({filename:`fly-tying-backup-${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())}.json`,data:backupText()});try{localStorage.setItem('lastBackup',today())}catch{}lastBk();say(`Backup saved: ${plural(items.size,'material')} and ${plural(pats.size,'pattern')}`)}
+ async backup(){if(!dl)return;const n=new Date,p=x=>String(x).padStart(2,'0');try{await dl.save({filename:`fly-tying-backup-${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())}.json`,data:await backupText()});try{localStorage.setItem('lastBackup',today())}catch{}lastBk();say(`Backup saved: ${plural(items.size,'material')} and ${plural(pats.size,'pattern')}`)}
   catch(x){if(x?.code=='declined')return;say(x?.code=='rate_limited'?'A download is already waiting. Try again in a moment.':x?.code=='host_unavailable'?'This app cannot save files. Open the page in a browser to download a backup.':'The backup could not be downloaded. Try again, or open the page in a browser.')}},
  pickfile(){$('bkf').click()},rclose(){if(!busy)$('rdlg').close()},
  async restore(){if(busy||!rest)return;if(!db){$('rdlg').close();return say('Not connected, so nothing was restored.')}
@@ -333,6 +349,7 @@ document.querySelector('nav a').addEventListener('click',()=>{if(view=='patterns
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 function start(s){if(s?.draft||s?.sel){draft=s.draft||null;sel=s.sel||null;if(draft)drawEd()}route();boot()}
 async function boot(){
+ window.ftbPics.onchange(()=>{render();if(draft)drawPic()});
  lastBk();window.claude?.use('downloads').then(d=>{dl=d;$('bkd').hidden=!d},()=>{});
  const slow=setTimeout(()=>note('Your saved data is taking a while to load. Still trying…'),10000);
  try{db=await window.claude?.use('db')}catch{}

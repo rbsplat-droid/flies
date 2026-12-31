@@ -17,6 +17,29 @@ function merge(base,mine,theirs){const out=empty();for(const c of COLS)for(const
   if(eq(l,b)||(eq(l,r)&&!moved(b,l)))v=r;else if(eq(r,b))v=l;else if(!l||!r)v=l||r;
   else{v={};for(const k of new Set([...Object.keys(r),...Object.keys(l)])){const x=field(b,l,r,k);if(x!==undefined)v[k]=x}}
   if(v)out[c][id]=v}return out}
+// ---- pictures: kept in IndexedDB, named by their content, one Drive file each
+const idb=new Promise((ok,no)=>{const r=indexedDB.open('ftb-pics',1);r.onupgradeneeded=()=>r.result.createObjectStore('pics',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});idb.catch(()=>{});
+const tx=async(m,f)=>{const d=await idb;return new Promise((ok,no)=>{const t=d.transaction('pics',m),r=f(t.objectStore('pics'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})};
+const urls=new Map;let picListen=()=>{};
+const b64=async b=>{const u=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
+const unb64=s=>new Blob([Uint8Array.from(atob(s),c=>c.charCodeAt(0))],{type:'image/jpeg'});
+const hash=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',await b.arrayBuffer()))].slice(0,16).map(x=>x.toString(16).padStart(2,'0')).join('');
+const show=r=>{if(!urls.has(r.id))urls.set(r.id,URL.createObjectURL(r.blob))};
+const keep=async(blob,up)=>{const id=await hash(blob),old=await tx('readonly',s=>s.get(id));if(!old||(up&&!old.up))await tx('readwrite',s=>s.put({id,blob,up:up||old?.up||false}));show({id,blob});return id};
+const used=()=>[...new Set(Object.values(local.patterns).map(p=>p.pic).filter(x=>/^[a-f0-9]{32}$/.test(x)))];
+window.ftbPics={url:id=>urls.get(id)||'',onchange(f){picListen=f},
+ async add(file){const u=URL.createObjectURL(file);try{const im=new Image;im.src=u;try{await im.decode()}catch{throw'That picture could not be opened. Try a JPG or PNG.'}
+  const k=Math.min(1,1000/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';g.drawImage(im,0,0,c.width,c.height);
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));if(!b)throw'That picture could not be opened. Try a JPG or PNG.';try{return await keep(b,false)}catch{throw'There is no room on this device to store the picture.'}}finally{URL.revokeObjectURL(u)}},
+ async dump(){const o={};for(const id of used()){const r=await tx('readonly',s=>s.get(id));if(r)o[id]=await b64(r.blob)}return o},
+ async load(o){for(const[id,s]of Object.entries(o)){const b=unb64(s);if(await hash(b)==id)await keep(b,false)}picListen()}};
+const picsReady=tx('readonly',s=>s.getAll()).then(a=>{a.forEach(show);picListen()}).catch(()=>{});
+async function syncPics(){let left=0,old=false,got=false;await picsReady;
+ for(const id of used()){try{const r=await tx('readonly',s=>s.get(id));if(r)show(r);if(r?.up)continue;if(old){left++;continue}
+   if(r){await call({action:'putpic',id,pic:await b64(r.blob)});await keep(r.blob,true)}
+   else{const x=await call({action:'getpic',id});if(x.missing){left++;continue}if(await hash(unb64(x.pic))==id){await keep(unb64(x.pic),true);got=true;picListen()}}}
+  catch(e){if(e?.old)old=true;left++;if(e?.hard)break}}
+ if(got)picListen();return{left,msg:old?'Pictures need the updated Google script.':left?left+(left==1?' picture':' pictures')+' still to sync.':''}}
 // ---- sync
 let odd=0,state={s:'off'},busy=false,again=false,timer,wait=0,listen=()=>{};
 const cfg=()=>rd('ftb.sync',null),set=(s,msg)=>{state={s,msg,at:rd('ftb.last',null)};listen(state)};
@@ -29,6 +52,7 @@ async function call(body){const c=cfg(),ac=new AbortController,t=setTimeout(()=>
   odd=0;
   if(j.error=='key')throw{hard:'The sync key does not match. Copy it again from the script.'};
   if(j.error=='damaged')throw{hard:'The data file in Google Drive cannot be read, so sync has stopped and this device was left alone. To rebuild it from this device, delete fly-tying-bench-data.json from the Fly tying bench folder, then choose Sync now.'};
+  if(j.error=='action')throw{old:true};
   if(j.error)throw{soft:'Google Drive had a problem. Sync will try again.'};return j}finally{clearTimeout(t)}}
 async function run(){
  if(!cfg())return set('off');if(busy){again=true;return}busy=true;again=false;clearTimeout(timer);set('busy');
@@ -47,7 +71,7 @@ async function run(){
     wr('ftb.base',sent);LS.removeItem('ftb.pend');return}
    throw{soft:'Another device is saving at the same time. Sync will try again.'}};
   await(navigator.locks?navigator.locks.request('ftb-sync',go):go());
-  wait=0;wr('ftb.last',Date.now());set('ok')}
+  wait=0;wr('ftb.last',Date.now());const p=await syncPics();set('ok',p.msg);if(p.left)timer=setTimeout(run,60000)}
  catch(e){if(e?.hard)set('error',e.hard);else{wait=Math.min(300000,wait?wait*2:15000);if(navigator.onLine!==false)timer=setTimeout(run,wait);set('wait',navigator.onLine===false?'Offline. Changes are saved on this device.':e?.soft||'Google Drive could not be reached. Changes are saved on this device.')}}
  busy=false;if(again||(state.s=='ok'&&dirty()))soon()}
 const soon=()=>{if(!cfg())return;if(state.s!='busy'&&state.s!='error')set('wait',navigator.onLine===false?'Offline. Changes are saved on this device.':'Saving to Google Drive soon.');clearTimeout(timer);timer=setTimeout(run,2500)};
@@ -56,7 +80,7 @@ const db={doc:p=>({set:async d=>write(p,d),delete:async()=>write(p,null)}),colle
 const downloads={async save({filename,data}){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000)}};
 window.claude={use:async n=>n=='db'?db:n=='downloads'?downloads:null};
 const okUrl=u=>/^https:\/\/script\.google\.com\/(a\/(macros\/)?[\w.-]+\/)?(macros\/)?s\/[\w-]+\/exec$/.test(u);
-window.ftbSync={get state(){return state},cfg,run,okUrl,onchange(f){listen=f;f(state)},connect(url,key){for(const k of['base','pend','last'])LS.removeItem('ftb.'+k);wr('ftb.sync',{url,key});wait=0;return run()},disconnect(){for(const k of['sync','base','pend','last'])LS.removeItem('ftb.'+k);clearTimeout(timer);set('off')},merge};
+window.ftbSync={get state(){return state},cfg,run,okUrl,onchange(f){listen=f;f(state)},connect(url,key){for(const k of['base','pend','last'])LS.removeItem('ftb.'+k);wr('ftb.sync',{url,key});wait=0;return tx('readwrite',s=>{const r=s.openCursor();r.onsuccess=()=>{const c=r.result;if(c){if(c.value.up)c.update({...c.value,up:false});c.continue()}};return r}).catch(()=>{}).then(run)},disconnect(){for(const k of['sync','base','pend','last'])LS.removeItem('ftb.'+k);clearTimeout(timer);set('off')},merge};
 addEventListener('storage',e=>{if(e.key=='ftb.data'){local=pick(rd('ftb.data',null));fire()}});
 addEventListener('online',()=>{wait=0;run()});addEventListener('offline',()=>{if(cfg())set('wait','Offline. Changes are saved on this device.')});
 let lastLook=Date.now();document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&Date.now()-lastLook>5000&&state.s!='error'){lastLook=Date.now();run()}else if(document.visibilityState=='hidden'&&cfg()&&dirty()&&state.s!='error')run()});
